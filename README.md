@@ -111,68 +111,41 @@ Think of it as a mix between:
 
 ## Screenshots
 
-### Main Window — Three-Column Layout
+### Main Window — Grid View
 
-```
-┌─────────────┬──────────────────────────────────┬────────────────────┐
-│  SIDEBAR    │      HISTORY GRID / LIST         │    INSPECTOR       │
-│             │  [Sort ▾] [Grid|List] ● Monitor  │                    │
-│  Library    │                                  │  Category: Code    │
-│  ○ All      │  ┌────────┐  ┌────────┐          │  Title: main.swift │
-│  ○ Recent   │  │ Card 1 │  │ Card 2 │          │                    │
-│  ○ Pinned   │  │ Code   │  │ Link   │          │  ┌──────────────┐  │
-│  ○ Favs     │  └────────┘  └────────┘          │  │ Preview      │  │
-│             │  ┌────────┐  ┌────────┐          │  │              │  │
-│  Categories │  │ Card 3 │  │ Card 4 │          │  └──────────────┘  │
-│  ○ Code     │  │ Image  │  │ Note   │          │                    │
-│  ○ Images   │  └────────┘  └────────┘          │  Source: VS Code   │
-│  ○ Links    │                                  │  Size: 2.4 KB      │
-│  ○ Files    │  Search: [_______________] (12)  │  Shelf: Research   │
-│  ○ Notes    │                                  │                    │
-│  ○ Colors   │                                  │  Tags: [swift] [×] │
-│             │                                  │                    │
-│  Shelves    │                                  │  [Copy] [Pin] [Fav]│
-│  📁 Research│                                  │  [Open in Browser] │
-│  + New      │                                  │  [Reveal in Finder]│
-│             │                                  │  [Move to Shelf ▾] │
-│ ● Monitor  │                                  │  [Delete]          │
-│ 1,247 items │                                  │                    │
-└─────────────┴──────────────────────────────────┴────────────────────┘
-```
+Three-column layout: sidebar filters, card grid with hover actions, and inspector panel.
 
-### Menu Bar Extra
+<p align="center">
+  <img src="screenshots/01-main-window.png" width="900" alt="Main Window — Grid View"/>
+</p>
 
-```
-┌──────────────────────────┐
-│ 📋 DropVault             │
-├──────────────────────────┤
-│  main.swift              │
-│  https://github.com/...  │
-│  #FF5733                 │
-│  Design mockup.png       │
-│  API response payload    │
-│  ... 1,242 more items    │
-├──────────────────────────┤
-│  ✓ Clipboard Monitoring  │
-│  Toggle Drop Zone        │
-├──────────────────────────┤
-│  Open DropVault          │
-│  Quit DropVault       ⌘Q │
-└──────────────────────────┘
-```
+### Card Hover Actions & Selection
+
+Hovering a card reveals quick actions (copy, pin, favorite, delete). Selected cards show a blue border.
+
+<p align="center">
+  <img src="screenshots/04-empty-state.png" width="900" alt="Card Selection Highlight"/>
+</p>
 
 ### Floating Drop Zone
 
-```
-               ┌─────────────────┐
-               │    ╲    ╱       │
-               │     ╲  ╱        │
-               │      ╲╱         │
-               │                 │
-               │   DropVault     │
-               └─────────────────┘
-          Drag anything here → auto-captured
-```
+Always-on-top panel — drag files, images, text, or URLs from any app to capture instantly.
+
+<p align="center">
+  <img src="screenshots/05-drop-zone.png" width="140" alt="Floating Drop Zone"/>
+</p>
+
+### Settings
+
+Four-tab settings: General, Storage, Shortcuts, and About.
+
+<p align="center">
+  <img src="screenshots/06-settings-general.png" width="420" alt="Settings — General"/>
+  <br/><br/>
+  <img src="screenshots/07-settings-storage.png" width="420" alt="Settings — Storage"/>
+  <br/><br/>
+  <img src="screenshots/08-settings-shortcuts.png" width="420" alt="Settings — Shortcuts"/>
+</p>
 
 ---
 
