@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="50%" style="stop-color:#16213e"/>
+      <stop offset="100%" style="stop-color:#0f3460"/>
+    </linearGradient>
+    <linearGradient id="vaultGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e94560"/>
+      <stop offset="100%" style="stop-color:#533483"/>
+    </linearGradient>
+    <linearGradient id="arrowGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.95"/>
+      <stop offset="100%" style="stop-color:#e0e0e0;stop-opacity:0.85"/>
+    </linearGradient>
+    <linearGradient id="shineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.15"/>
+      <stop offset="50%" style="stop-color:#ffffff;stop-opacity:0.05"/>
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="#000000" flood-opacity="0.3"/>
+    </filter>
+    <filter id="innerGlow">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
+      <feFlood flood-color="#e94560" flood-opacity="0.3"/>
+      <feComposite in2="blur" operator="in"/>
+      <feMerge>
+        <feMergeNode/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background rounded square (macOS icon shape) -->
+  <rect x="20" y="20" width="984" height="984" rx="220" ry="220" fill="url(#bgGrad)"/>
+
+  <!-- Subtle border -->
+  <rect x="20" y="20" width="984" height="984" rx="220" ry="220" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+
+  <!-- Vault box shape -->
+  <g filter="shadow">
+    <!-- Main vault body -->
+    <rect x="260" y="340" width="504" height="400" rx="40" ry="40" fill="url(#vaultGrad)" opacity="0.9"/>
+
+    <!-- Vault lid / top flap -->
+    <path d="M280 380 Q280 300 360 300 L664 300 Q744 300 744 380 L744 400 Q744 360 700 360 L324 360 Q280 360 280 400 Z" fill="url(#vaultGrad)" opacity="0.7"/>
+  </g>
+
+  <!-- Vault front detail lines -->
+  <rect x="310" y="500" width="404" height="3" rx="1.5" fill="rgba(255,255,255,0.15)"/>
+  <rect x="310" y="560" width="404" height="3" rx="1.5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="310" y="620" width="404" height="3" rx="1.5" fill="rgba(255,255,255,0.09)"/>
+  <rect x="310" y="680" width="404" height="3" rx="1.5" fill="rgba(255,255,255,0.06)"/>
+
+  <!-- Vault lock circle -->
+  <circle cx="512" cy="460" r="36" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="4"/>
+  <circle cx="512" cy="460" r="12" fill="rgba(255,255,255,0.6)"/>
+
+  <!-- Drop arrow coming into vault -->
+  <g filter="innerGlow">
+    <!-- Arrow shaft -->
+    <rect x="492" y="100" width="40" height="180" rx="20" fill="url(#arrowGrad)"/>
+    <!-- Arrow head -->
+    <polygon points="512,330 452,240 492,240 492,240 532,240 572,240" fill="url(#arrowGrad)"/>
+    <path d="M512 330 L452 240 L572 240 Z" fill="url(#arrowGrad)"/>
+  </g>
+
+  <!-- Shine overlay -->
+  <rect x="20" y="20" width="984" height="492" rx="220" ry="220" fill="url(#shineGrad)"/>
+</svg>
