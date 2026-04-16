@@ -8,53 +8,53 @@ struct DropZoneView: View {
 
     var body: some View {
         ZStack {
-            // Glass background
-            RoundedRectangle(cornerRadius: 20)
+            RoundedRectangle(cornerRadius: 18)
                 .fill(.ultraThinMaterial)
-                .shadow(color: .black.opacity(0.2), radius: isDragTargeted ? 20 : 10)
+                .shadow(color: .black.opacity(isDragTargeted ? 0.25 : 0.12),
+                        radius: isDragTargeted ? 16 : 8)
 
-            // Border glow
-            RoundedRectangle(cornerRadius: 20)
+            RoundedRectangle(cornerRadius: 18)
                 .strokeBorder(
-                    isDragTargeted ? Color.accentColor : Color.white.opacity(0.2),
+                    isDragTargeted
+                        ? Color.accentColor
+                        : Color.white.opacity(0.15),
                     lineWidth: isDragTargeted ? 2 : 1
                 )
 
-            // Content
-            VStack(spacing: 12) {
+            VStack(spacing: 10) {
                 if showSuccess {
                     Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 32))
+                        .font(.system(size: 28))
                         .foregroundStyle(.green)
                         .transition(.scale.combined(with: .opacity))
                 } else if isDragTargeted {
                     Image(systemName: "arrow.down.circle")
-                        .font(.system(size: 32, weight: .light))
+                        .font(.system(size: 28, weight: .light))
                         .foregroundStyle(Color.accentColor)
                     Text("Drop here")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 12, weight: .medium))
                         .foregroundStyle(.secondary)
                 } else {
                     Image(systemName: "square.and.arrow.down.on.square")
-                        .font(.system(size: 24, weight: .light))
+                        .font(.system(size: 22, weight: .light))
                         .foregroundStyle(.secondary)
                     Text("DropVault")
-                        .font(.system(size: 11, weight: .medium))
+                        .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.tertiary)
                 }
             }
             .animation(.spring(response: 0.3), value: isDragTargeted)
             .animation(.spring(response: 0.3), value: showSuccess)
         }
-        .frame(width: isDragTargeted ? 160 : 120, height: isDragTargeted ? 140 : 100)
-        .scaleEffect(isDragTargeted ? 1.05 : 1.0)
-        .animation(.spring(response: 0.4, dampingFraction: 0.7), value: isDragTargeted)
+        .frame(width: isDragTargeted ? 150 : 110, height: isDragTargeted ? 130 : 90)
+        .scaleEffect(isDragTargeted ? 1.04 : 1.0)
+        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: isDragTargeted)
         .onDrop(of: [.fileURL, .url, .plainText, .image, .tiff, .png],
                 isTargeted: $isDragTargeted) { providers in
             let ok = store.handleDrop(providers: providers)
             if ok {
                 showSuccess = true
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                     withAnimation { showSuccess = false }
                 }
             }

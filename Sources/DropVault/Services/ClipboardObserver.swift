@@ -72,7 +72,7 @@ final class ClipboardObserver: ObservableObject {
         let category = ClassificationEngine.classify(text: text)
         let title    = ClassificationEngine.generateTitle(for: text, category: category)
         let linkURL  = ClassificationEngine.extractLinkURL(from: text)
-        let preview  = text.count > 300 ? String(text.prefix(300)) + "..." : text
+        let preview  = text.count > 300 ? String(text.prefix(300)) + "\u{2026}" : text
 
         return VaultItem(
             category: category,
@@ -94,7 +94,7 @@ final class ClipboardObserver: ObservableObject {
             id: imageID,
             category: .images,
             sourceApp: sourceApp,
-            title: "Image — \(shortDate(Date()))",
+            title: "Image \u{2014} \(DVDateFormatter.mediumString(Date()))",
             previewText: "\(data.count / 1024) KB image",
             imageAssetPath: path,
             contentHash: stableHash(data),
@@ -126,19 +126,11 @@ final class ClipboardObserver: ObservableObject {
     }
 
     private func stableHash(_ data: Data) -> String {
-        // FNV-1a 64-bit for deterministic, fast hashing
         var hash: UInt64 = 14695981039346656037
         for byte in data {
             hash ^= UInt64(byte)
             hash &*= 1099511628211
         }
         return String(hash, radix: 16)
-    }
-
-    private func shortDate(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.dateStyle = .short
-        f.timeStyle = .short
-        return f.string(from: date)
     }
 }

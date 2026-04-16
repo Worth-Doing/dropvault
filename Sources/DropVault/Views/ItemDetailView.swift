@@ -23,24 +23,24 @@ struct ItemDetailView: View {
             .padding(24)
         }
         .frame(minWidth: 280)
-        .background(.ultraThinMaterial)
+        .background(Color(nsColor: .controlBackgroundColor).opacity(0.3))
         .onChange(of: item.id) { _, _ in isEditingTitle = false }
     }
 
     // MARK: - Header
 
     private var headerSection: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             Image(systemName: item.category.systemImage)
                 .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(catColor)
+                .foregroundStyle(item.category.color)
                 .frame(width: 36, height: 36)
-                .background(catColor.opacity(0.15))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .background(item.category.color.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 9))
 
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(item.category.displayName)
-                    .font(.caption)
+                    .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
                     .textCase(.uppercase)
 
@@ -60,6 +60,7 @@ struct ItemDetailView: View {
                             editingTitle = item.title
                             isEditingTitle = true
                         }
+                        .help("Double-click to edit title")
                 }
             }
             Spacer()
@@ -92,8 +93,8 @@ struct ItemDetailView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(maxHeight: 300)
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .shadow(radius: 4)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
         }
     }
 
@@ -101,10 +102,13 @@ struct ItemDetailView: View {
     private var colorDetail: some View {
         if let text = item.rawText {
             VStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(parseHex(text))
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color(hex: text))
                     .frame(height: 80)
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.white.opacity(0.3), lineWidth: 1))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .strokeBorder(.white.opacity(0.2), lineWidth: 1)
+                    )
                 Text(text)
                     .font(.system(size: 16, design: .monospaced))
                     .textSelection(.enabled)
@@ -122,17 +126,18 @@ struct ItemDetailView: View {
                     .padding(12)
             }
             .frame(maxHeight: 300)
-            .background(Color(nsColor: .textBackgroundColor).opacity(0.5))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .background(Color(nsColor: .textBackgroundColor).opacity(0.4))
+            .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
 
     @ViewBuilder
     private var linkDetail: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let url = item.linkURL {
+        if let url = item.linkURL {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Image(systemName: "globe").foregroundStyle(.blue)
+                    Image(systemName: "globe")
+                        .foregroundStyle(.blue)
                     Text(url.absoluteString)
                         .font(.system(size: 13))
                         .foregroundStyle(.blue)
@@ -140,8 +145,16 @@ struct ItemDetailView: View {
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.blue.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .background(Color.blue.opacity(0.06))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                Button {
+                    NSWorkspace.shared.open(url)
+                } label: {
+                    Label("Open in Browser", systemImage: "safari")
+                        .font(.system(size: 12))
+                }
+                .buttonStyle(.link)
             }
         }
     }
@@ -154,8 +167,8 @@ struct ItemDetailView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
-                .background(Color(nsColor: .textBackgroundColor).opacity(0.3))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .background(Color(nsColor: .textBackgroundColor).opacity(0.25))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
 
@@ -164,15 +177,18 @@ struct ItemDetailView: View {
     private var metadataSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionLabel("Details")
-            metaRow("Created", formatDate(item.createdAt))
+            metaRow("Created", DVDateFormatter.mediumString(item.createdAt))
             if item.updatedAt.timeIntervalSince(item.createdAt) > 1 {
-                metaRow("Updated", formatDate(item.updatedAt))
+                metaRow("Updated", DVDateFormatter.mediumString(item.updatedAt))
             }
             if let src = item.sourceApp { metaRow("Source", src) }
             if let sz = item.sizeBytes {
                 metaRow("Size", ByteCountFormatter.string(fromByteCount: Int64(sz), countStyle: .file))
             }
             metaRow("Category", item.category.displayName)
+            if let shelf = item.shelfID, let shelfObj = store.shelves.first(where: { $0.id == shelf }) {
+                metaRow("Shelf", shelfObj.name)
+            }
         }
     }
 
@@ -184,12 +200,22 @@ struct ItemDetailView: View {
 
             FlowLayout(spacing: 6) {
                 ForEach(item.tags, id: \.self) { tag in
-                    Text(tag)
-                        .font(.system(size: 11, weight: .medium))
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.accentColor.opacity(0.15))
-                        .clipShape(Capsule())
+                    HStack(spacing: 4) {
+                        Text(tag)
+                            .font(.system(size: 11, weight: .medium))
+                        Button {
+                            store.removeTag(item, tag: tag)
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.accentColor.opacity(0.12))
+                    .clipShape(Capsule())
                 }
 
                 HStack(spacing: 4) {
@@ -241,6 +267,41 @@ struct ItemDetailView: View {
                 .buttonStyle(.bordered)
             }
 
+            if let url = item.linkURL {
+                Button {
+                    NSWorkspace.shared.open(url)
+                } label: {
+                    Label("Open in Browser", systemImage: "safari")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+
+            if let url = item.fileURL {
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                } label: {
+                    Label("Reveal in Finder", systemImage: "folder")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+            }
+
+            if !store.shelves.isEmpty {
+                Menu {
+                    ForEach(store.shelves) { shelf in
+                        Button(shelf.name) { store.moveToShelf(item, shelfID: shelf.id) }
+                    }
+                    if item.shelfID != nil {
+                        Divider()
+                        Button("Remove from Shelf") { store.moveToShelf(item, shelfID: nil) }
+                    }
+                } label: {
+                    Label("Move to Shelf", systemImage: "tray.and.arrow.down")
+                        .frame(maxWidth: .infinity)
+                }
+            }
+
             Button(role: .destructive) { store.deleteItem(item) } label: {
                 Label("Delete", systemImage: "trash")
                     .frame(maxWidth: .infinity)
@@ -253,8 +314,8 @@ struct ItemDetailView: View {
 
     private func sectionLabel(_ text: String) -> some View {
         Text(text)
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundStyle(.tertiary)
             .textCase(.uppercase)
     }
 
@@ -268,31 +329,6 @@ struct ItemDetailView: View {
                 .font(.system(size: 12))
             Spacer()
         }
-    }
-
-    private func formatDate(_ d: Date) -> String {
-        let f = DateFormatter(); f.dateStyle = .medium; f.timeStyle = .short
-        return f.string(from: d)
-    }
-
-    private var catColor: Color {
-        switch item.category {
-        case .code: return .green; case .images: return .purple
-        case .links: return .blue; case .files: return .orange
-        case .notes: return .yellow; case .richText: return .indigo
-        case .colors: return .pink; case .mixed: return .gray
-        case .archive: return .brown
-        }
-    }
-
-    private func parseHex(_ text: String) -> Color {
-        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard t.hasPrefix("#") else { return .gray }
-        let hex = String(t.dropFirst())
-        guard hex.count == 6, let v = UInt64(hex, radix: 16) else { return .gray }
-        return Color(red: Double((v>>16)&0xFF)/255,
-                     green: Double((v>>8)&0xFF)/255,
-                     blue: Double(v&0xFF)/255)
     }
 }
 

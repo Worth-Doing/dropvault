@@ -4,7 +4,7 @@ set -e
 # ─── Configuration ───────────────────────────────────────────────────────────
 APP_NAME="DropVault"
 BUNDLE_ID="com.dropvault.app"
-VERSION="1.0.0"
+VERSION="2.0.0"
 SIGNING_IDENTITY="Developer ID Application: Simon-Pierre Boucher (3YM54G49SN)"
 TEAM_ID="3YM54G49SN"
 APPLE_ID="spbou4@icloud.com"

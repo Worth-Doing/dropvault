@@ -25,10 +25,60 @@
 ---
 
 <p align="center">
-  <a href="https://github.com/Worth-Doing/dropvault/releases/latest/download/DropVault-1.0.0.dmg">
-    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download-DropVault--1.0.0.dmg-e94560?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG"/>
+  <a href="https://github.com/Worth-Doing/dropvault/releases/latest/download/DropVault-2.0.0.dmg">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Download-DropVault--2.0.0.dmg-e94560?style=for-the-badge&logo=apple&logoColor=white" alt="Download DMG"/>
   </a>
 </p>
+
+---
+
+## What's New in 2.0
+
+DropVault 2.0 is a **major upgrade** across architecture, UI/UX, features, and polish.
+
+### New Features
+
+| Feature | Description |
+|---|---|
+| **Menu Bar Extra** | Quick-access menu bar icon with recent items, monitoring toggle, and drop zone control |
+| **Sorting** | 6 sort modes — newest, oldest, title A–Z / Z–A, largest first, by category |
+| **Grid & List Views** | Toggle between the visual card grid and a compact list with alternating rows |
+| **Clipboard Monitoring Toggle** | Pause/resume clipboard monitoring from toolbar, menu bar, or settings |
+| **Open in Browser** | One-click open for link items directly in your default browser |
+| **Reveal in Finder** | Show file items in their Finder location |
+| **Tag Removal** | Tags now have a remove button — add and remove freely |
+| **Copy Confirmation Toast** | Animated toast notification when content is copied to clipboard |
+| **Export & Import** | Export your full vault to JSON, import with automatic deduplication |
+| **Shelf Management** | Rename shelves, change icons (13 options), delete — all via context menu |
+| **Storage Info** | Settings shows total storage size on disk |
+
+### New Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Cmd+Shift+D` | Toggle floating drop zone |
+| `Cmd+Shift+M` | Toggle clipboard monitoring |
+| `Cmd+Shift+N` | New shelf |
+| `Cmd+E` | Export data |
+| `Cmd+Shift+Delete` | Clear non-pinned history |
+
+### Improvements
+
+- **Fixed crash-risk force unwrap** in drop handler
+- **Settings respect max history limit** — was previously hard-coded to 5,000
+- **Eliminated duplicated code** — shared design tokens for colors, date formatting, hex parsing
+- **Cached DateFormatters** — static instances instead of per-call allocation
+- **Reduced JSON output size** — removed prettyPrinted formatting for storage efficiency
+- **Selection highlight** — selected cards show an accent-colored border
+- **Smoother hover animations** — refined easing and subtler scale effects
+- **Context-aware empty states** — different icons, titles, and subtitles per filter
+- **Search result count** — badge in search bar showing filtered count
+- **Search focus indicator** — accent border when search is active
+- **Toolbar** — sort menu, view mode toggle, monitoring status
+- **Sidebar footer** — live monitoring status and total item count
+- **Detail view** shows shelf assignment, open-in-browser, reveal-in-Finder
+- **Expanded settings** — 4 tabs (General, Storage, Shortcuts, About)
+- **Version bumped** to 2.0.0
 
 ---
 
@@ -64,26 +114,51 @@ Think of it as a mix between:
 ### Main Window — Three-Column Layout
 
 ```
-┌─────────────┬──────────────────────────────┬────────────────────┐
-│  SIDEBAR    │      HISTORY GRID            │    INSPECTOR       │
-│             │                              │                    │
-│  Library    │  ┌────────┐  ┌────────┐      │  Category: Code    │
-│  ○ All      │  │ Card 1 │  │ Card 2 │      │  Title: main.swift │
-│  ○ Recent   │  │ Code   │  │ Link   │      │                    │
-│  ○ Pinned   │  └────────┘  └────────┘      │  ┌──────────────┐  │
-│  ○ Favs     │  ┌────────┐  ┌────────┐      │  │ Preview      │  │
-│             │  │ Card 3 │  │ Card 4 │      │  │              │  │
-│  Categories │  │ Image  │  │ Note   │      │  └──────────────┘  │
-│  ○ Code     │  └────────┘  └────────┘      │                    │
-│  ○ Images   │                              │  Source: VS Code   │
-│  ○ Links    │                              │  Size: 2.4 KB      │
-│  ○ Files    │  Search: [_______________]   │                    │
-│  ○ Notes    │                              │  [Copy] [Pin] [Fav]│
-│  ○ Colors   │                              │  [Delete]          │
-│             │                              │                    │
-│  Shelves    │                              │                    │
-│  + New      │                              │                    │
-└─────────────┴──────────────────────────────┴────────────────────┘
+┌─────────────┬──────────────────────────────────┬────────────────────┐
+│  SIDEBAR    │      HISTORY GRID / LIST         │    INSPECTOR       │
+│             │  [Sort ▾] [Grid|List] ● Monitor  │                    │
+│  Library    │                                  │  Category: Code    │
+│  ○ All      │  ┌────────┐  ┌────────┐          │  Title: main.swift │
+│  ○ Recent   │  │ Card 1 │  │ Card 2 │          │                    │
+│  ○ Pinned   │  │ Code   │  │ Link   │          │  ┌──────────────┐  │
+│  ○ Favs     │  └────────┘  └────────┘          │  │ Preview      │  │
+│             │  ┌────────┐  ┌────────┐          │  │              │  │
+│  Categories │  │ Card 3 │  │ Card 4 │          │  └──────────────┘  │
+│  ○ Code     │  │ Image  │  │ Note   │          │                    │
+│  ○ Images   │  └────────┘  └────────┘          │  Source: VS Code   │
+│  ○ Links    │                                  │  Size: 2.4 KB      │
+│  ○ Files    │  Search: [_______________] (12)  │  Shelf: Research   │
+│  ○ Notes    │                                  │                    │
+│  ○ Colors   │                                  │  Tags: [swift] [×] │
+│             │                                  │                    │
+│  Shelves    │                                  │  [Copy] [Pin] [Fav]│
+│  📁 Research│                                  │  [Open in Browser] │
+│  + New      │                                  │  [Reveal in Finder]│
+│             │                                  │  [Move to Shelf ▾] │
+│ ● Monitor  │                                  │  [Delete]          │
+│ 1,247 items │                                  │                    │
+└─────────────┴──────────────────────────────────┴────────────────────┘
+```
+
+### Menu Bar Extra
+
+```
+┌──────────────────────────┐
+│ 📋 DropVault             │
+├──────────────────────────┤
+│  main.swift              │
+│  https://github.com/...  │
+│  #FF5733                 │
+│  Design mockup.png       │
+│  API response payload    │
+│  ... 1,242 more items    │
+├──────────────────────────┤
+│  ✓ Clipboard Monitoring  │
+│  Toggle Drop Zone        │
+├──────────────────────────┤
+│  Open DropVault          │
+│  Quit DropVault       ⌘Q │
+└──────────────────────────┘
 ```
 
 ### Floating Drop Zone
@@ -111,8 +186,19 @@ Think of it as a mix between:
 | **Smart Deduplication** | FNV-1a content hashing prevents duplicate entries |
 | **Source Awareness** | Records which app you copied from (Safari, VS Code, Terminal...) |
 | **Persistent History** | Survives app restart — stored in `~/Library/Application Support/DropVault/` |
-| **5,000 Item Limit** | Configurable cap with automatic oldest-item pruning |
+| **Configurable Limit** | 500 to 10,000 items with automatic oldest-item pruning |
 | **Rich Previews** | Images rendered inline, code in monospace, links with domain badges, colors with swatches |
+| **Pause/Resume** | Toggle monitoring from toolbar, menu bar, or settings |
+
+### Menu Bar Extra
+
+| Feature | Description |
+|---|---|
+| **Quick Access** | Clipboard icon in the macOS menu bar |
+| **Recent Items** | Last 10 items — click to copy instantly |
+| **Monitoring Toggle** | Pause/resume clipboard monitoring |
+| **Drop Zone Toggle** | Show/hide floating drop zone |
+| **App Access** | Open main window or quit DropVault |
 
 ### Floating Drop Zone
 
@@ -142,22 +228,34 @@ Content is automatically categorized using **deterministic, rule-based classific
 Every clipboard item is displayed as a **premium glass card**:
 
 - **Translucent material background** (`.ultraThinMaterial`)
-- **Hover lift animation** with spring physics
+- **Hover lift animation** with smooth easing
 - **Category-colored icon badge** (green=code, blue=links, purple=images...)
 - **Source app label** (Safari, VS Code, Terminal...)
 - **Relative timestamps** ("just now", "5m ago", "2h ago")
 - **Pin / Favorite indicators**
-- **Quick actions on hover**: Copy, Pin, Favorite, Delete
-- **Context menu**: Full actions + Move to Shelf
+- **Selection highlight** with accent-colored border
+- **Quick actions on hover**: Copy, Pin, Favorite, Open in Browser, Delete
+- **Context menu**: Full actions + Move to Shelf + Reveal in Finder
+
+### Grid & List Views
+
+| View | Best for |
+|---|---|
+| **Grid** | Visual browsing — card layout with previews, hover effects, and images |
+| **List** | Power users — compact rows with alternating backgrounds, source app, and timestamps |
+
+Toggle between views with the segmented control in the toolbar.
 
 ### Organization & Retrieval
 
 | Feature | Description |
 |---|---|
 | **Sidebar Filters** | All, Recent, Pinned, Favorites + every category |
-| **Full-Text Search** | Instant search across title, content, source app, tags, URLs |
-| **Shelves** | Create named collections (e.g., "Research", "Design Assets") |
-| **Tags** | Add custom tags to any item |
+| **Full-Text Search** | Instant search across title, content, source app, tags, URLs — with result count |
+| **Sorting** | 6 modes: newest, oldest, title A–Z / Z–A, largest first, by category |
+| **Shelves** | Create named collections with custom icons (13 options) |
+| **Shelf Management** | Rename, change icon, or delete shelves via context menu |
+| **Tags** | Add and remove custom tags on any item |
 | **Pin & Favorite** | Keep important items always accessible |
 | **Rename** | Double-click title in inspector to rename |
 
@@ -166,15 +264,27 @@ Every clipboard item is displayed as a **premium glass card**:
 When you select an item, the right panel shows:
 
 - **Full-size preview** (code with monospace, images scaled, colors as swatches)
-- **Metadata**: Created date, source app, file size, category
-- **Tags**: View and add tags with flow layout
-- **Actions**: Copy to Clipboard, Pin/Unpin, Favorite, Delete
+- **Metadata**: Created date, updated date, source app, file size, category, shelf
+- **Tags**: View, add, and remove tags with flow layout
+- **Actions**: Copy to Clipboard, Pin/Unpin, Favorite, Open in Browser, Reveal in Finder, Move to Shelf, Delete
+
+### Export & Import
+
+| Feature | Description |
+|---|---|
+| **Export** | Save your entire vault (items + shelves) as a portable JSON file |
+| **Import** | Load items from a JSON export — duplicates are automatically skipped |
+| **Backup** | Use export as a manual backup strategy |
 
 ### Keyboard Shortcuts
 
 | Shortcut | Action |
 |---|---|
 | `Cmd+Shift+D` | Toggle floating drop zone |
+| `Cmd+Shift+M` | Toggle clipboard monitoring |
+| `Cmd+Shift+N` | New shelf |
+| `Cmd+E` | Export data |
+| `Cmd+C` | Copy selected item |
 | `Cmd+Shift+Delete` | Clear all non-pinned history |
 
 ---
@@ -187,7 +297,7 @@ When you select an item, the right panel shows:
 dropvault/
 ├── Package.swift                          # SPM manifest — macOS 14+
 ├── Sources/DropVault/
-│   ├── DropVaultApp.swift                 # @main entry, scene setup, settings
+│   ├── DropVaultApp.swift                 # @main entry, scenes, MenuBarExtra, commands
 │   ├── Models/
 │   │   ├── VaultItem.swift                # Core data model (Codable, Hashable)
 │   │   ├── VaultCategory.swift            # 9 categories with icons & colors
@@ -195,16 +305,19 @@ dropvault/
 │   ├── Services/
 │   │   ├── ClipboardObserver.swift        # NSPasteboard polling engine
 │   │   ├── ClassificationEngine.swift     # Rule-based content classifier
-│   │   └── PersistenceManager.swift       # JSON file persistence
+│   │   └── PersistenceManager.swift       # JSON persistence + export/import
 │   ├── ViewModels/
 │   │   └── VaultStore.swift               # Central ObservableObject store
+│   ├── Utilities/
+│   │   └── DesignTokens.swift             # Shared colors, formatting, sort/view enums
 │   └── Views/
-│       ├── ContentView.swift              # 3-column NavigationSplitView
-│       ├── SidebarView.swift              # Category/shelf navigation
-│       ├── HistoryView.swift              # LazyVGrid card layout
-│       ├── ItemCardView.swift             # Glass card with hover effects
+│       ├── ContentView.swift              # 3-column NavigationSplitView + toolbar
+│       ├── SidebarView.swift              # Category/shelf navigation + management
+│       ├── HistoryView.swift              # Grid + list views with sorting
+│       ├── ItemCardView.swift             # Glass card with selection + hover
 │       ├── ItemDetailView.swift           # Inspector panel + FlowLayout
-│       ├── SearchBarView.swift            # Live search with clear button
+│       ├── SearchBarView.swift            # Live search with result count
+│       ├── SettingsView.swift             # 4-tab settings (General, Storage, Shortcuts, About)
 │       ├── DropZoneView.swift             # Drop target SwiftUI view
 │       └── FloatingDropZoneWindow.swift   # NSPanel controller
 ├── Resources/
@@ -223,7 +336,7 @@ dropvault/
 |---|---|
 | **Language** | Swift 5.9 |
 | **UI Framework** | SwiftUI |
-| **AppKit Interop** | NSPanel (floating drop zone), NSPasteboard (clipboard), NSWorkspace (source app) |
+| **AppKit Interop** | NSPanel (floating drop zone), NSPasteboard (clipboard), NSWorkspace (source app, open URL, reveal in Finder) |
 | **Build System** | Swift Package Manager (no Xcode required) |
 | **Persistence** | JSON files in `~/Library/Application Support/DropVault/` |
 | **Image Storage** | PNG files in app support `assets/` directory |
@@ -253,10 +366,13 @@ dropvault/
                     │  VaultStore  │ → dedup → insert → persist
                     └──────┬───────┘
                            │ @Published update
-              ┌────────────┼────────────┐
-              ▼            ▼            ▼
-         SidebarView  HistoryView  ItemDetailView
-         (filters)    (card grid)  (inspector)
+         ┌─────────────────┼─────────────────┐
+         ▼                 ▼                 ▼
+    MenuBarExtra     SidebarView        HistoryView
+    (quick access)   (filters)     (grid/list + toolbar)
+                                         │
+                                    ItemDetailView
+                                    (inspector)
 ```
 
 ### Data Model
@@ -335,10 +451,18 @@ This produces a signed, notarized DMG ready for distribution.
 ### Basic Workflow
 
 1. **Copy anything** — text, code, URLs, images — DropVault captures it automatically
-2. **Browse history** — visual card grid organized by category
-3. **Search** — type to instantly filter across all content
-4. **Re-copy** — click any card's copy button or use the inspector
+2. **Browse history** — visual card grid or compact list, sorted your way
+3. **Search** — type to instantly filter across all content, see result count
+4. **Re-copy** — click any card's copy button, use the inspector, or click in the menu bar
 5. **Pin important items** — they persist even when history is cleared
+
+### Menu Bar Workflow
+
+1. Click the clipboard icon in the macOS menu bar
+2. See your **10 most recent items** — click any to copy it instantly
+3. Toggle **Clipboard Monitoring** on/off
+4. Toggle the **Drop Zone** on/off
+5. Open the full DropVault window or quit the app
 
 ### Drop Zone Workflow
 
@@ -350,9 +474,17 @@ This produces a signed, notarized DMG ready for distribution.
 ### Organization
 
 - **Sidebar filters**: Click any category to filter (Code, Images, Links, Files, Notes, Colors)
-- **Create shelves**: Click "New Shelf" in the sidebar to create named collections
+- **Sort items**: Use the toolbar sort menu (newest, oldest, title, size, category)
+- **Switch views**: Toggle between Grid and List in the toolbar
+- **Create shelves**: Click "New Shelf" — choose a name and icon
+- **Manage shelves**: Right-click a shelf to rename, change icon, or delete
 - **Tag items**: Open the inspector, type a tag name, press Enter
+- **Remove tags**: Click the × button on any tag
 - **Pin items**: Right-click → Pin, or hover and click the pin button
+- **Open links**: Click "Open in Browser" on link items
+- **Reveal files**: Click "Reveal in Finder" on file items
+- **Export data**: `Cmd+E` or Settings → Storage → Export Data
+- **Import data**: Settings → Storage → Import Data (duplicates auto-skipped)
 
 ---
 
@@ -366,7 +498,7 @@ DropVault is built with a **local-first philosophy**:
 | **No analytics** | Zero telemetry, zero tracking, zero network calls |
 | **No AI** | Classification is purely rule-based, runs locally |
 | **Transparent storage** | JSON files you can inspect, backup, or delete |
-| **User control** | Clear history, delete items, configure limits |
+| **User control** | Clear history, delete items, configure limits, export/import, pause monitoring |
 
 ---
 
@@ -374,10 +506,12 @@ DropVault is built with a **local-first philosophy**:
 
 ### Settings (via menu bar → DropVault → Settings)
 
-| Setting | Default | Options |
-|---|---|---|
-| Show Drop Zone on launch | Yes | Yes / No |
-| Max history items | 5,000 | 500 / 1,000 / 2,500 / 5,000 / 10,000 |
+| Tab | Settings |
+|---|---|
+| **General** | Show drop zone on launch, auto-start clipboard monitoring, monitoring status |
+| **Storage** | Max history items (500–10,000), current item count, storage size, export/import, clear history |
+| **Shortcuts** | Reference list of all keyboard shortcuts |
+| **About** | App version and info |
 
 ### Storage Location
 
@@ -394,7 +528,7 @@ DropVault is built with a **local-first philosophy**:
 
 ## Roadmap
 
-### Phase 1 — Foundation (Done)
+### v1.0 — Foundation (Done)
 
 - [x] App structure with SPM (no Xcode)
 - [x] Core data models (VaultItem, VaultCategory, Shelf)
@@ -402,45 +536,42 @@ DropVault is built with a **local-first philosophy**:
 - [x] Content normalization (text, URLs, images, files)
 - [x] JSON persistence in Application Support
 - [x] FNV-1a deduplication
-
-### Phase 2 — History UI (Done)
-
 - [x] Three-column NavigationSplitView layout
-- [x] Sidebar with categories, shelves, quick filters
 - [x] LazyVGrid card view with adaptive columns
 - [x] Glass material card design with hover animations
 - [x] Full-text search with instant filtering
 - [x] Inspector panel with preview, metadata, tags, actions
-
-### Phase 3 — Floating Drop Zone (Done)
-
-- [x] NSPanel floating overlay
-- [x] Accept files, text, links, images via drag-and-drop
-- [x] Animated drag states (idle, hover, receiving, success)
-- [x] Auto-classification of dropped content
-
-### Phase 4 — Classification & Organization (Done)
-
-- [x] Rule-based category engine (code, links, colors, images, files, notes)
-- [x] Auto-grouping by category
+- [x] NSPanel floating drop zone
+- [x] Rule-based classification engine
 - [x] Tags and shelves
-- [x] Category icons and color coding
+- [x] Pin & Favorite system
+- [x] Context menu actions and keyboard shortcuts
 
-### Phase 5 — Fast Reuse (Done)
+### v2.0 — Major Upgrade (Done)
 
-- [x] One-click re-copy to clipboard
-- [x] Pin / Favorite system
-- [x] Context menu actions
-- [x] Keyboard shortcuts
-- [x] Quick hover actions
+- [x] Menu bar extra with recent items and quick actions
+- [x] Sorting (6 modes)
+- [x] Grid and list view toggle
+- [x] Clipboard monitoring toggle (pause/resume)
+- [x] Open links in browser
+- [x] Reveal files in Finder
+- [x] Tag removal
+- [x] Copy confirmation toast
+- [x] Export/import to JSON
+- [x] Shelf management (rename, change icon, delete)
+- [x] Selection highlight on cards
+- [x] Context-aware empty states
+- [x] Toolbar with sort, view mode, monitoring status
+- [x] Shared design tokens (colors, formatters)
+- [x] Expanded settings (4 tabs)
+- [x] Bug fixes (force unwrap, history limit, hash consistency)
+- [x] Search result count and focus indicator
 
 ### Future
 
 - [ ] Smart duplicate collapsing with usage counts
-- [ ] Favorite domains and source grouping
 - [ ] Batch actions (multi-select tag, move, delete)
 - [ ] Quick collections (Today's Links, Coding Session...)
-- [ ] Menu bar compact mode
 - [ ] Mini overlay near cursor
 - [ ] Clipboard privacy mode (exclude sensitive apps)
 - [ ] Temporary self-expiring items

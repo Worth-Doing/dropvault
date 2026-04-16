@@ -3,6 +3,7 @@ import AppKit
 
 struct ItemCardView: View {
     let item: VaultItem
+    let isSelected: Bool
     @EnvironmentObject var store: VaultStore
     @State private var isHovered = false
 
@@ -19,19 +20,24 @@ struct ItemCardView: View {
         }
         .padding(14)
         .background {
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: 14)
                 .fill(.ultraThinMaterial)
-                .shadow(color: .black.opacity(isHovered ? 0.15 : 0.08),
-                        radius: isHovered ? 12 : 6,
-                        y: isHovered ? 4 : 2)
+                .shadow(color: .black.opacity(isHovered ? 0.14 : 0.06),
+                        radius: isHovered ? 10 : 5,
+                        y: isHovered ? 3 : 1)
         }
         .overlay {
-            RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(.white.opacity(isHovered ? 0.2 : 0.1), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 14)
+                .strokeBorder(
+                    isSelected ? Color.accentColor.opacity(0.6) :
+                    isHovered  ? Color.white.opacity(0.18) :
+                                 Color.white.opacity(0.08),
+                    lineWidth: isSelected ? 2 : 1
+                )
         }
-        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .scaleEffect(isHovered ? 1.015 : 1.0)
         .onHover { h in
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { isHovered = h }
+            withAnimation(.easeOut(duration: 0.2)) { isHovered = h }
         }
         .contextMenu { contextMenuItems }
     }
@@ -41,11 +47,11 @@ struct ItemCardView: View {
     private var headerRow: some View {
         HStack(spacing: 8) {
             Image(systemName: item.category.systemImage)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(categoryColor)
-                .frame(width: 24, height: 24)
-                .background(categoryColor.opacity(0.15))
-                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(item.category.color)
+                .frame(width: 22, height: 22)
+                .background(item.category.color.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
 
             if let src = item.sourceApp {
                 Text(src)
@@ -56,18 +62,20 @@ struct ItemCardView: View {
 
             Spacer()
 
-            if item.isPinned {
-                Image(systemName: "pin.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.orange)
-            }
-            if item.isFavorite {
-                Image(systemName: "heart.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.red)
+            HStack(spacing: 4) {
+                if item.isPinned {
+                    Image(systemName: "pin.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.orange)
+                }
+                if item.isFavorite {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.red)
+                }
             }
 
-            Text(timeAgo(item.createdAt))
+            Text(DVDateFormatter.timeAgo(item.createdAt))
                 .font(.system(size: 10))
                 .foregroundStyle(.tertiary)
         }
@@ -104,29 +112,29 @@ struct ItemCardView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(maxHeight: 120)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
         } else if let url = item.fileURL, let nsImg = NSImage(contentsOf: url) {
             Image(nsImage: nsImg)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(maxHeight: 120)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
 
     @ViewBuilder
     private var colorPreview: some View {
         if let text = item.rawText {
-            HStack(spacing: 12) {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(parseHexColor(text))
-                    .frame(width: 40, height: 40)
+            HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color(hex: text))
+                    .frame(width: 36, height: 36)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8)
-                            .strokeBorder(.white.opacity(0.3), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: 6)
+                            .strokeBorder(.white.opacity(0.25), lineWidth: 1)
                     )
                 Text(text)
-                    .font(.system(size: 14, design: .monospaced))
+                    .font(.system(size: 13, design: .monospaced))
                     .foregroundStyle(.secondary)
             }
         }
@@ -138,10 +146,10 @@ struct ItemCardView: View {
             Text(text)
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(.secondary)
-                .lineLimit(6)
+                .lineLimit(5)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
-                .background(Color(nsColor: .textBackgroundColor).opacity(0.5))
+                .background(Color(nsColor: .textBackgroundColor).opacity(0.4))
                 .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
@@ -151,7 +159,7 @@ struct ItemCardView: View {
         if let url = item.linkURL {
             HStack(spacing: 8) {
                 Image(systemName: "globe")
-                    .font(.system(size: 14))
+                    .font(.system(size: 13))
                     .foregroundStyle(.blue)
                 Text(url.host ?? url.absoluteString)
                     .font(.system(size: 12))
@@ -160,7 +168,7 @@ struct ItemCardView: View {
             }
             .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.blue.opacity(0.08))
+            .background(Color.blue.opacity(0.06))
             .clipShape(RoundedRectangle(cornerRadius: 8))
         }
     }
@@ -179,14 +187,22 @@ struct ItemCardView: View {
     // MARK: - Quick Actions
 
     private var quickActions: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 8) {
             actionButton("doc.on.clipboard", tip: "Copy") { store.copyItemToClipboard(item) }
             actionButton(item.isPinned ? "pin.slash" : "pin",
                          tip: item.isPinned ? "Unpin" : "Pin") { store.togglePin(item) }
             actionButton(item.isFavorite ? "heart.slash" : "heart",
-                         tip: item.isFavorite ? "Unfav" : "Fav") { store.toggleFavorite(item) }
+                         tip: item.isFavorite ? "Unfavorite" : "Favorite") { store.toggleFavorite(item) }
+
+            if item.linkURL != nil {
+                actionButton("safari", tip: "Open in Browser") {
+                    if let url = item.linkURL { NSWorkspace.shared.open(url) }
+                }
+            }
+
             Spacer()
             actionButton("trash", tip: "Delete") { store.deleteItem(item) }
+                .tint(.red)
         }
     }
 
@@ -208,11 +224,21 @@ struct ItemCardView: View {
     @ViewBuilder
     private var contextMenuItems: some View {
         Button("Copy") { store.copyItemToClipboard(item) }
+
+        if let url = item.linkURL {
+            Button("Open in Browser") { NSWorkspace.shared.open(url) }
+        }
+
+        if let url = item.fileURL {
+            Button("Reveal in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        }
+
         Divider()
         Button(item.isPinned ? "Unpin" : "Pin") { store.togglePin(item) }
         Button(item.isFavorite ? "Unfavorite" : "Favorite") { store.toggleFavorite(item) }
-        Divider()
+
         if !store.shelves.isEmpty {
+            Divider()
             Menu("Move to Shelf") {
                 ForEach(store.shelves) { shelf in
                     Button(shelf.name) { store.moveToShelf(item, shelfID: shelf.id) }
@@ -223,44 +249,8 @@ struct ItemCardView: View {
                 }
             }
         }
+
         Divider()
         Button("Delete", role: .destructive) { store.deleteItem(item) }
-    }
-
-    // MARK: - Helpers
-
-    private var categoryColor: Color {
-        switch item.category {
-        case .code:     return .green
-        case .images:   return .purple
-        case .links:    return .blue
-        case .files:    return .orange
-        case .notes:    return .yellow
-        case .richText: return .indigo
-        case .colors:   return .pink
-        case .mixed:    return .gray
-        case .archive:  return .brown
-        }
-    }
-
-    private func timeAgo(_ date: Date) -> String {
-        let s = Date().timeIntervalSince(date)
-        if s < 60      { return "just now" }
-        if s < 3600    { return "\(Int(s / 60))m ago" }
-        if s < 86400   { return "\(Int(s / 3600))h ago" }
-        if s < 604800  { return "\(Int(s / 86400))d ago" }
-        let f = DateFormatter(); f.dateStyle = .short; return f.string(from: date)
-    }
-
-    private func parseHexColor(_ text: String) -> Color {
-        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard t.hasPrefix("#") else { return .gray }
-        let hex = String(t.dropFirst())
-        guard hex.count == 6, let val = UInt64(hex, radix: 16) else { return .gray }
-        return Color(
-            red:   Double((val >> 16) & 0xFF) / 255,
-            green: Double((val >> 8)  & 0xFF) / 255,
-            blue:  Double( val        & 0xFF) / 255
-        )
     }
 }

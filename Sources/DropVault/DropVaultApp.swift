@@ -3,26 +3,50 @@ import SwiftUI
 @main
 struct DropVaultApp: App {
     @StateObject private var store = VaultStore()
-    @State private var dropZone: FloatingDropZoneController?
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
-                .onAppear { setupDropZone() }
+                .onAppear { store.setupDropZone() }
                 .frame(minWidth: 900, minHeight: 600)
         }
         .windowStyle(.titleBar)
         .windowToolbarStyle(.unified(showsTitle: true))
-        .defaultSize(width: 1100, height: 700)
+        .defaultSize(width: 1100, height: 720)
         .commands {
             CommandGroup(after: .newItem) {
-                Button("Toggle Drop Zone") { dropZone?.toggle() }
+                Button("Toggle Drop Zone") { store.toggleDropZone() }
                     .keyboardShortcut("d", modifiers: [.command, .shift])
+
+                Button("New Shelf\u{2026}") {
+                    NotificationCenter.default.post(name: .showNewShelfSheet, object: nil)
+                }
+                .keyboardShortcut("n", modifiers: [.command, .shift])
             }
+
             CommandGroup(after: .pasteboard) {
+                Button("Copy Selected Item") {
+                    if let item = store.selectedItem {
+                        store.copyItemToClipboard(item)
+                    }
+                }
+                .keyboardShortcut("c", modifiers: [.command])
+
+                Divider()
+
+                Button("Toggle Clipboard Monitoring") { store.toggleMonitoring() }
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
+
+                Divider()
+
                 Button("Clear History") { store.clearNonPinned() }
                     .keyboardShortcut(.delete, modifiers: [.command, .shift])
+            }
+
+            CommandGroup(replacing: .saveItem) {
+                Button("Export Data\u{2026}") { store.exportData() }
+                    .keyboardShortcut("e", modifiers: [.command])
             }
         }
 
@@ -30,55 +54,69 @@ struct DropVaultApp: App {
             SettingsView()
                 .environmentObject(store)
         }
-    }
 
-    private func setupDropZone() {
-        guard dropZone == nil else { return }
-        let controller = FloatingDropZoneController(store: store)
-        controller.show()
-        dropZone = controller
+        MenuBarExtra {
+            MenuBarContent(store: store)
+        } label: {
+            Image(systemName: "clipboard")
+        }
+        .menuBarExtraStyle(.menu)
     }
 }
 
-// MARK: - Settings
+// MARK: - Menu Bar Content
 
-struct SettingsView: View {
-    @EnvironmentObject var store: VaultStore
-    @AppStorage("showDropZoneOnLaunch") private var showDropZone = true
-    @AppStorage("maxHistoryItems") private var maxItems = 5000
+struct MenuBarContent: View {
+    @ObservedObject var store: VaultStore
 
     var body: some View {
-        TabView {
-            Form {
-                Toggle("Show Drop Zone on launch", isOn: $showDropZone)
-            }
-            .padding()
-            .tabItem { Label("General", systemImage: "gear") }
-
-            Form {
-                Picker("Max history items", selection: $maxItems) {
-                    Text("500").tag(500)
-                    Text("1,000").tag(1000)
-                    Text("2,500").tag(2500)
-                    Text("5,000").tag(5000)
-                    Text("10,000").tag(10000)
-                }
-                HStack {
-                    Text("Current items: \(store.items.count)")
-                        .foregroundStyle(.secondary)
-                    Spacer()
+        if store.items.isEmpty {
+            Text("No items yet")
+                .foregroundStyle(.secondary)
+        } else {
+            ForEach(Array(store.items.prefix(10))) { item in
+                Button {
+                    store.copyItemToClipboard(item)
+                } label: {
+                    HStack {
+                        Image(systemName: item.category.systemImage)
+                        Text(item.title)
+                            .lineLimit(1)
+                    }
                 }
             }
-            .padding()
-            .tabItem { Label("Storage", systemImage: "internaldrive") }
-
-            Form {
-                Text("Privacy settings coming in a future update.")
+            if store.items.count > 10 {
+                Text("\(store.items.count - 10) more items\u{2026}")
                     .foregroundStyle(.secondary)
             }
-            .padding()
-            .tabItem { Label("Privacy", systemImage: "lock.shield") }
         }
-        .frame(width: 450, height: 250)
+
+        Divider()
+
+        Toggle("Clipboard Monitoring", isOn: Binding(
+            get: { store.isMonitoring },
+            set: { _ in store.toggleMonitoring() }
+        ))
+
+        Button("Toggle Drop Zone") {
+            store.toggleDropZone()
+        }
+
+        Divider()
+
+        Button("Open DropVault") {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+
+        Button("Quit DropVault") {
+            NSApp.terminate(nil)
+        }
+        .keyboardShortcut("q")
     }
+}
+
+// MARK: - Notifications
+
+extension Notification.Name {
+    static let showNewShelfSheet = Notification.Name("showNewShelfSheet")
 }
